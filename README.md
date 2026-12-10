@@ -2,6 +2,13 @@
 
 At 8 and 16 subintervals, both the trapezoidal and Simpson rules return **1** for a cosine whose integral is **0**. Both grids hit only the wave crests. Agreement after refinement is useful evidence, not an error bound.
 
+## Branches & Major Variants
+
+| Branch | Finding from its runnable example |
+|---|---|
+| [Adaptive Gauss-Kronrod](https://github.com/Matt-xyl/quadrature-checks/tree/variant/adaptive-kronrod) | A triangular bump with area 0.0001 falls between all 15 initial nodes; the embedded indicator and estimated integral are both zero. |
+| [Randomized QMC](https://github.com/Matt-xyl/quadrature-checks/tree/variant/randomized-qmc) | On the 4-D product, 2,048 calls give errors of 0.0000555 (shifted Halton) and 0.0264 (independent pseudorandom), for seed 17 only. |
+
 Python 3.10+, standard library only:
 
 ```sh
