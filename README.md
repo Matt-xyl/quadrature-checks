@@ -1,29 +1,18 @@
-# Quadrature Checks
+# Adaptive Gauss–Kronrod
 
-At 8 and 16 subintervals, both the trapezoidal and Simpson rules return **1** for a cosine whose integral is **0**. Both grids hit only the wave crests. Agreement after refinement is useful evidence, not an error bound.
-
-Python 3.10+, standard library only:
+How much can two embedded quadrature formulas agree on and still miss? [This finite-interval implementation](adaptive.py) evaluates a 7-point Gauss rule and a 15-point Kronrod rule on the same 15 samples. It bisects the leaf with the largest local discrepancy.
 
 ```sh
-python convergence.py --function alias --n 8 --levels 4
-python convergence.py --function sine --n 8 --levels 4
-python quadrature.py --function cubic --n 4
+python adaptive.py --case kink
+python adaptive.py --case kink --budget 15
+python adaptive.py --case hidden
 python -m unittest -v
 ```
 
-## What a sample buys
+The middle command deliberately exits with status 2: the requested tolerance was not reached. A full split costs 30 new calls. The report includes all 15 evaluations on the original panel even when it is discarded. Counts are function evaluations, not wall-clock costs.
 
-The alias case is `cos(2π · 16x)` on [0, 1]. Its integral vanishes over the 16 full periods. The latter two rows below round tiny residuals to zero.
+**Why the indicator can be wrong.** The hidden case is a triangular bump centered at 0.1234 with half-width 0.0001 and height 1. Its integral is exactly 0.0001. All initial samples miss it, so both rules return zero, the indicator is zero, and the algorithm stops after 15 calls. If a known feature matters, split the interval around it instead of trusting this indicator.
 
-| Subintervals | New function calls | Total calls for both rules | Trapezoid | Simpson |
-|---:|---:|---:|---:|---:|
-| 8 | 9 | 9 | 1 | 1 |
-| 16 | 8 | 17 | 1 | 1 |
-| 32 | 16 | 33 | 0 | −1/3 |
-| 64 | 32 | 65 | 0 | 0 |
+**Method.** On each panel the indicator is the larger of the absolute rule difference and a floating-point floor (50 machine epsilons times the Kronrod estimate of the absolute integral). Indicators are added over the current partition. This is not a certified bound; this small implementation does not reproduce a full production integrator. `status=tolerance` refers to the indicator only. There is no relative tolerance, infinite-interval mapping, singularity treatment, or cache of values at unrelated nodes. Finite endpoints and function values are required. Reversing the limits negates the reported integral.
 
-[The nested sweep](convergence.py) samples a point once and reuses that value at later resolutions. The displayed error is relative to an independently known integral, not the difference between two numerical answers. Try `sine`, `square`, `cubic`, or `exponential` to compare the benefit of additional samples on smoother-looking grids.
-
-[The original fixed-grid CLI](quadrature.py) still evaluates each rule separately at two resolutions. These finite-interval demonstrations do not certify arbitrary integrands, locate missed features, or handle singularities. No external code or data is loaded.
-
-[MIT license](LICENSE).
+The [tests](test_adaptive.py) check both weight tables against analytic monomial moments, independent antiderivatives, failed and successful refinements, evaluation accounting, and the missed bump. The original fixed-grid tools remain available via `python convergence.py`. Standard Python 3.10+; [MIT license](LICENSE).
