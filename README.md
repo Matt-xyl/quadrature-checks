@@ -1,38 +1,29 @@
 # Quadrature Checks
 
-A small Python command-line program for inspecting numerical integration. It compares the composite trapezoidal and Simpson rules at two resolutions and shows their absolute error against a known integral.
+At 8 and 16 subintervals, both the trapezoidal and Simpson rules return **1** for a cosine whose integral is **0**. Both grids hit only the wave crests. Agreement after refinement is useful evidence, not an error bound.
 
-The examples use functions with exact integrals, since this lets us check the computed estimates directly. The difference between two resolutions is also shown, but that difference alone is not a proved bound on the true error.
-
-## Run it
-
-Python 3.10 or later is enough. No third-party packages or API keys are needed.
+Python 3.10+, standard library only:
 
 ```sh
-python quadrature.py --function sine --n 8
+python convergence.py --function alias --n 8 --levels 4
+python convergence.py --function sine --n 8 --levels 4
 python quadrature.py --function cubic --n 4
 python -m unittest -v
 ```
 
-`--function` accepts `sine`, `square`, `cubic`, or `exponential`. `--n` is a positive even number of equal subintervals; the program also evaluates `2n`. With `n` subintervals, each rule samples `n+1` nodes.
+## What a sample buys
 
-| Example | Interval | Known integral |
-| --- | --- | --- |
-| sine | 0 to pi | 2 |
-| square | 0 to 1 | 1/3 |
-| cubic | 0 to 1 | 1/4 |
-| exponential | 0 to 1 | e - 1 |
+The alias case is `cos(2π · 16x)` on [0, 1]. Its integral vanishes over the 16 full periods. The latter two rows below round tiny residuals to zero.
 
-## What to look at
+| Subintervals | New function calls | Total calls for both rules | Trapezoid | Simpson |
+|---:|---:|---:|---:|---:|
+| 8 | 9 | 9 | 1 | 1 |
+| 16 | 8 | 17 | 1 | 1 |
+| 32 | 16 | 33 | 0 | −1/3 |
+| 64 | 32 | 65 | 0 | 0 |
 
-For the cubic example, Simpson's rule reproduces the known integral up to floating-point arithmetic. For sine, refining the grid usually reduces the computed error. Run both rules and compare their estimates, refinement differences, and error against the known value.
+[The nested sweep](convergence.py) samples a point once and reuses that value at later resolutions. The displayed error is relative to an independently known integral, not the difference between two numerical answers. Try `sine`, `square`, `cubic`, or `exponential` to compare the benefit of additional samples on smoother-looking grids.
 
-The formulas are implemented in short functions in [quadrature.py](quadrature.py). The [tests](test_quadrature.py) check an exact polynomial case, refinement on sine, a reversed interval, and invalid inputs. These are demonstration checks, not a proof of an error bound for an arbitrary function.
+[The original fixed-grid CLI](quadrature.py) still evaluates each rule separately at two resolutions. These finite-interval demonstrations do not certify arbitrary integrands, locate missed features, or handle singularities. No external code or data is loaded.
 
-## Scope
-
-This is a learning project maintained by [Matt-xyl](https://github.com/Matt-xyl).
-
-The program uses fixed demonstration functions. It does not evaluate arbitrary input code or read private files. It is intended for small experiments with smooth functions on finite intervals. It does not handle singular integrals or adaptive error control, and the displayed known integrals use Python floating-point values.
-
-Released under the [MIT license](LICENSE).
+[MIT license](LICENSE).
