@@ -1,6 +1,6 @@
 # Quadrature Checks
 
-At 8 and 16 subintervals, both the trapezoidal and Simpson rules return **1** for a cosine whose integral is **0**. Both grids hit only the wave crests. Agreement after refinement is useful evidence, not an error bound.
+At 8 and 16 subintervals, the trapezoidal and Simpson rules both return 1 for a cosine whose integral is 0. Every sample lands on a crest. Refining the grid once gives the same wrong answer, so agreement alone cannot bound the error.
 
 ## Branches & Major Variants
 
@@ -9,7 +9,7 @@ At 8 and 16 subintervals, both the trapezoidal and Simpson rules return **1** fo
 | [Adaptive Gauss-Kronrod](https://github.com/Matt-xyl/quadrature-checks/tree/variant/adaptive-kronrod) | A triangular bump with area 0.0001 falls between all 15 initial nodes; the embedded indicator and estimated integral are both zero. |
 | [Randomized QMC](https://github.com/Matt-xyl/quadrature-checks/tree/variant/randomized-qmc) | On the 4-D product, 2,048 calls give errors of 0.0000555 (shifted Halton) and 0.0264 (independent pseudorandom), for seed 17 only. |
 
-Python 3.10+, standard library only:
+Run the examples with Python 3.10+ and its standard library:
 
 ```sh
 python convergence.py --function alias --n 8 --levels 4
@@ -18,9 +18,9 @@ python quadrature.py --function cubic --n 4
 python -m unittest -v
 ```
 
-## What a sample buys
+## Sampling the wave
 
-The alias case is `cos(2π · 16x)` on [0, 1]. Its integral vanishes over the 16 full periods. The latter two rows below round tiny residuals to zero.
+The alias case integrates `cos(2π · 16x)` on [0, 1]. The 16 full periods cancel exactly. In the last two rows, tiny residuals round to zero.
 
 | Subintervals | New function calls | Total calls for both rules | Trapezoid | Simpson |
 |---:|---:|---:|---:|---:|
@@ -29,8 +29,8 @@ The alias case is `cos(2π · 16x)` on [0, 1]. Its integral vanishes over the 16
 | 32 | 16 | 33 | 0 | −1/3 |
 | 64 | 32 | 65 | 0 | 0 |
 
-[The nested sweep](convergence.py) samples a point once and reuses that value at later resolutions. The displayed error is relative to an independently known integral, not the difference between two numerical answers. Try `sine`, `square`, `cubic`, or `exponential` to compare the benefit of additional samples on smoother-looking grids.
+[The nested sweep](convergence.py) saves each function value for reuse on finer grids. It measures error against the independently known integral. The difference between successive estimates answers a different question: how much did the answer move? Try `sine`, `square`, `cubic`, or `exponential` to see how sampling changes the estimates for other functions.
 
-[The original fixed-grid CLI](quadrature.py) still evaluates each rule separately at two resolutions. These finite-interval demonstrations do not certify arbitrary integrands, locate missed features, or handle singularities. No external code or data is loaded.
+[The original fixed-grid CLI](quadrature.py) evaluates each rule separately at two resolutions. Both programs run on finite intervals without loading external code or data. Neither can certify arbitrary integrands, locate features its samples miss, or handle singularities.
 
 [MIT license](LICENSE).
