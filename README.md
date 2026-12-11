@@ -31,6 +31,10 @@ The alias case integrates `cos(2π · 16x)` on [0, 1]. The 16 full periods cance
 
 [The nested sweep](convergence.py) saves each function value for reuse on finer grids. It measures error against the independently known integral. The difference between successive estimates answers a different question: how much did the answer move? Try `sine`, `square`, `cubic`, or `exponential` to see how sampling changes the estimates for other functions.
 
+### When refinement runs out of floating-point coordinates
+
+Between `float(2**53)` and `float(2**53) + 4.0`, binary64 represents only three numbers. Two intervals fit; four do not. Asking for four previously produced **five calls at three locations** and a table that counted five unique samples. The nested sweep now raises `ValueError` before evaluating a level with coincident or out-of-order nodes. Earlier valid rows remain available when iterating. The same check applies to reversed bounds. A finite interval of zero length returns zero area at each requested level with no function calls.
+
 [The original fixed-grid CLI](quadrature.py) evaluates each rule separately at two resolutions. Both programs run on finite intervals without loading external code or data. Neither can certify arbitrary integrands, locate features its samples miss, or handle singularities.
 
 [MIT license](LICENSE).
