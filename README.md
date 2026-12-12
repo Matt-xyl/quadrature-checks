@@ -1,15 +1,17 @@
-# Quadrature Checks
+# Numerical integration and sampling error
 
 At 8 and 16 subintervals, the trapezoidal and Simpson rules both return 1 for a cosine whose integral is 0. Every sample lands on a crest. Refining the grid once gives the same wrong answer, so agreement alone cannot bound the error.
 
-## Branches & Major Variants
+## Adaptive integration and randomized sampling
 
-| Branch | Finding from its runnable example |
+| Branch | Example result |
 |---|---|
 | [Adaptive Gauss-Kronrod](https://github.com/Matt-xyl/quadrature-checks/tree/variant/adaptive-kronrod) | A triangular bump with area 0.0001 falls between all 15 initial nodes; the embedded indicator and estimated integral are both zero. |
 | [Randomized QMC](https://github.com/Matt-xyl/quadrature-checks/tree/variant/randomized-qmc) | On the 4-D product, 2,048 calls give errors of 0.0000555 (shifted Halton) and 0.0264 (independent pseudorandom), for seed 17 only. |
 
-Run the examples with Python 3.10+ and its standard library:
+## Run the examples
+
+Python 3.10 or later is sufficient. The examples use only the standard library.
 
 ```sh
 python convergence.py --function alias --n 8 --levels 4
